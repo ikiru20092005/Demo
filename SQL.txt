@@ -1,0 +1,100 @@
+-- ===== Контрагент =====
+CREATE TABLE Kontragent (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nazvanie VARCHAR(255) NOT NULL,
+    inn VARCHAR(12) DEFAULT NULL,
+    adres VARCHAR(255) NOT NULL,
+    nomerTelefona VARCHAR(20) NOT NULL,
+    prodavec TINYINT(1) NOT NULL DEFAULT 0,
+    pokupatel TINYINT(1) NOT NULL DEFAULT 0
+);
+
+-- ===== Продукт =====
+CREATE TABLE Produkt (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nazvanie VARCHAR(255) NOT NULL,
+    edinicaIzmereniya VARCHAR(50) NOT NULL,
+    kod VARCHAR(255) NOT NULL,
+    proizvoditel INT NOT NULL,
+    FOREIGN KEY (proizvoditel) REFERENCES Kontragent(id) ON UPDATE CASCADE ON DELETE RESTRICT
+);
+
+-- ===== Цена =====
+CREATE TABLE Cena (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    dataNachala DATE NOT NULL,
+    dataKonca DATE NOT NULL,
+    cena DECIMAL(10,2) NOT NULL,
+    produkt INT NOT NULL,
+    FOREIGN KEY (produkt) REFERENCES Produkt(id) ON UPDATE CASCADE ON DELETE RESTRICT
+);
+
+-- ===== ПродуктМатериал =====
+CREATE TABLE ProduktMaterial (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nazvanie VARCHAR(255) NOT NULL,
+    edinicaIzmereniya VARCHAR(50) NOT NULL,
+    kolichestvo INT NOT NULL,
+    kod VARCHAR(255) NOT NULL,
+    material INT NOT NULL,
+    cena INT NOT NULL,
+    FOREIGN KEY (material) REFERENCES Produkt(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+    FOREIGN KEY (cena) REFERENCES Cena(id) ON UPDATE CASCADE ON DELETE RESTRICT
+);
+
+-- ===== Заказ =====
+CREATE TABLE Zakaz (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    data DATE NOT NULL DEFAULT (CURDATE()),
+    summaZakaza DECIMAL(12,2) NOT NULL,
+    zakazchik INT NOT NULL,
+    izgotovitel INT NOT NULL,
+    FOREIGN KEY (zakazchik) REFERENCES Kontragent(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+    FOREIGN KEY (izgotovitel) REFERENCES Kontragent(id) ON UPDATE CASCADE ON DELETE RESTRICT
+);
+
+-- ===== СтрокаЗаказа =====
+CREATE TABLE StrokaZakaza (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    kolichestvo INT NOT NULL,
+    edinicaIzmereniya VARCHAR(50) NOT NULL,
+    summaStroki DECIMAL(12,2) NOT NULL,
+    zakaz INT NOT NULL,
+    produkt INT NOT NULL,
+    FOREIGN KEY (zakaz) REFERENCES Zakaz(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+    FOREIGN KEY (produkt) REFERENCES Produkt(id) ON UPDATE CASCADE ON DELETE RESTRICT
+);
+
+-- ===== Производство =====
+CREATE TABLE Proizvodstvo (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    data DATE NOT NULL
+);
+
+-- ===== СтрокаПроизводства =====
+CREATE TABLE StrokaProizvodstva (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    kolichestvo INT NOT NULL,
+    proizvodstvo INT NOT NULL,
+    produkt INT NOT NULL,
+    FOREIGN KEY (proizvodstvo) REFERENCES Proizvodstvo(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+    FOREIGN KEY (produkt) REFERENCES Produkt(id) ON UPDATE CASCADE ON DELETE RESTRICT
+);
+
+-- ===== Пользователи =====
+CREATE TABLE users (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    login VARCHAR(64) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('admin','user') NOT NULL DEFAULT 'user',
+    failed_attempts INT NOT NULL DEFAULT 0,
+    is_locked TINYINT(1) NOT NULL DEFAULT 0,
+    UNIQUE KEY uq_users_login (login),
+    CHECK (failed_attempts >= 0)
+);
+В начале класса Program.cs для хэширования нужно написать: "using BCrypt;"
+            (после строки static void Main()) это:
+            var hash = BCrypt.Net.BCrypt.HashPassword("admin");
+            Clipboard.SetText(hash);
+            MessageBox.Show("Скопировано в буфер обмена");
+После замены паролей, этот код можно/нужно удалить
